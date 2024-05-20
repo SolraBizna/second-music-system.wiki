@@ -1,4 +1,4 @@
-If the beating heart of SMS is the Engine, then its lifeblood is the Soundtrack. A Soundtrack contains all of the information _about_ a particular musical soundscape.
+If the beating heart of SMS is the Engine, then its lifeblood is the Soundtrack. A Soundtrack contains all of the information *about* a particular musical soundscape. (It does not include any sound data, instead it tells the game what files to get the sound data from.)
 
 A Soundtrack is a loose collection of four kinds of data:
 
@@ -9,9 +9,10 @@ A Soundtrack is a loose collection of four kinds of data:
 
 Soundtracks are described using the Second Music System Soundtrack Language. Numerous example Soundtracks are given below.
 
-The basic syntax has lines with words, separated by spaces, and related to one another by indentation. You can use single or double quotes, or backslash escapes, to combine multiple words into one. Everything after an un-escaped `#` is a comment, ignored by SMS.
+The basic syntax has lines with words, separated by spaces, and related to one another by indentation. You can use single or double quotes, or backslash escapes, to combine multiple words into one.
 
 ```sh
+# Everything after "#" is a comment, and is ignored by SMS.
 foo
   bar # indented more than foo, thus below foo in the hierarchy.
     baz # indented more than bar, thus below bar.
@@ -34,7 +35,7 @@ graph TD;
 
 # Sound
 
-A **Sound** refers to a chunk of audio, usually an entire audio file. It's the fundamental building block of all other parts of the soundtrack, since it's the only way to get actual sound to come out of your speakers.
+A **Sound** refers to a chunk of audio, usually an entire audio file. It's the fundamental building block of all other parts of the soundtrack, since it's the only way to get actual sound to come out of your speakers. The game can't trigger Sounds directly, they must be called upon by Sequences or Flows.
 
 Example Sound:
 
@@ -43,13 +44,13 @@ sound "Drum Loop"
   file "drums.opus"
 ```
 
-When triggered, a Sound simply plays from beginning to end. The same Sound can be playing more than once at the same time (usually by accident).
+When triggered, a Sound simply plays from beginning to end. The same Sound can be playing more than once at the same time, but this would usually be an accident.
 
 See [[Sound Structure]] for exhaustive details of everything a Sound can be and do.
 
 # Sequence
 
-A **Sequence** is a set of instructions to play one or more Sounds or other Sequences at particular times, in particular channels.
+A **Sequence** is a set of instructions to play one or more Sounds or other Sequences at particular times, in particular channels. The game can't trigger Sequences directly, they must be called upon by Flows or by other Sequences.
 
 Example sequence, to be combined with the example sound above:
 
@@ -69,13 +70,13 @@ sequence "Drums With Trumpets"
     at 2 beats
 ```
 
-Once a Sequence is triggered, it will proceed from beginning to end, triggering all of the other Sounds and Sequences that it is programmed to trigger. The same Sequence can be playing more than once at the same time (usually by accident).
+Once a Sequence is triggered, it will proceed from beginning to end, triggering all of the other Sounds and Sequences that it is programmed to trigger. The same Sequence can be playing more than once at the same time, but this would usually be an accident.
 
 See [[Sequence Structure]] for exhaustive details of everything a Sequence can be and do.
 
 # Flow
 
-A **Flow** describes which Sounds and Sequences to play, at what times, under what conditions. It will usually correspond to one song, though you can use it in other ways as well, such as by having multiple songs in a single Flow or by building up one song out of multiple Flows.
+A **Flow** describes which Sounds and Sequences to play, at what times, under what conditions. It will usually correspond to one song, though you can use it in other ways as well, such as by having multiple songs in a single Flow or by building up one song out of multiple Flows. The game will start and stop Flows, which will in turn trigger Sequences and Sounds.
 
 See [[Flow Structure]] for exhaustive details of everything a Flow can be and do, but you may first want to consult the examples below.
 
@@ -94,7 +95,6 @@ Each Flow has at least one Node, the "starting node", which is where playback be
 Here is the simplest useful Soundtrack. It contains one Flow, which simply plays the same audio track on loop until it is stopped:
 
 ```ini
-# Everything after "#" is a comment, and is ignored by SMS.
 flow "Simple Example" with loop
   play sound and wait # you usually want "and wait"
     file "simple_example.opus"
@@ -104,7 +104,7 @@ flow "Simple Example" with loop
 graph LR;
   subgraph x[Simple Example]
     direction LR;
-    start(start) --> y[play simple_example.opus]
+    start(start) --> y[play simple_example.opus] --> start
   end
 ```
 
@@ -126,7 +126,7 @@ flow "More Complex Example" with loop
 graph LR;
   subgraph x[More Complex Example]
     direction LR;
-    start(start) --> a[play track1.opus] --> b[play track2.opus] --> c[play track3.opus]
+    start(start) --> a[play track1.opus] --> b[play track2.opus] --> c[play track3.opus] --> start
   end
 ```
 
